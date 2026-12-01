@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- Chống Cache Trình Duyệt -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Happy Birthday ✨ Chúc Mừng Sinh Nhật</title>
   
   <!-- Favicon -->
@@ -11,7 +15,7 @@
   <!-- Google Fonts Hỗ Trợ Đầy Đủ Tiếng Việt -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Fredoka:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@700&family=Fredoka:wght@600;700;800&family=Nunito:wght@600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
 
   <!-- FontAwesome Icons 6.5.1 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -33,9 +37,10 @@
     --pink-accent: #f472b6;
     --bg-cream: #faf7f2;
     --font-main: 'Fredoka', 'Quicksand', sans-serif;
-    --font-body: 'Nunito', sans-serif;
+    --font-body: 'Nunito', 'Be Vietnam Pro', sans-serif;
     --font-cursive: 'Dancing Script', cursive;
-    --font-hand: 'Caveat', cursive, sans-serif;
+    --font-letter: 'Quicksand', 'Be Vietnam Pro', 'Nunito', sans-serif;
+    --font-hand: 'Quicksand', 'Nunito', sans-serif;
   }
 
   * {
@@ -126,7 +131,46 @@
     100% { transform: rotate(360deg); }
   }
 
-  /* Nút Mở Studio Tự Tạo Thiệp (Top-Left) */
+  /* ==================== TRIỆT TIÊU TOÀN BỘ TOP BAR / HEADER CŨ & MỚI ==================== */
+  .top-nav,
+  header.top-nav,
+  .brand-badge,
+  .act-pills,
+  .act-dot,
+  .btn-open-studio,
+  .btn-toggle-music {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    height: 0 !important;
+    width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    position: absolute !important;
+    top: -9999px !important;
+  }
+
+  /* ==================== CHẾ ĐỘ NGƯỜI NHẬN THIỆP (RECIPIENT MODE) ==================== */
+  /* Khi người nhận mở link chia sẻ: ẨN 100% mọi nút bấm / thanh công cụ / studio trên cùng */
+  body.recipient-mode .btn-studio-toggle,
+  body.recipient-mode .studio-modal,
+  body.recipient-mode .share-link-modal,
+  body.recipient-mode #creator-studio-modal,
+  body.recipient-mode #share-link-modal,
+  body.recipient-mode #btn-studio-toggle,
+  body.recipient-mode header,
+  body.recipient-mode nav {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    opacity: 0 !important;
+    transform: scale(0) !important;
+    position: absolute !important;
+    top: -9999px !important;
+  }
+
+  /* Nút Mở Studio Tự Tạo Thiệp (Top-Left, chỉ hiện khi người tạo mở link gốc) */
   .btn-studio-toggle {
     position: fixed;
     top: 20px;
@@ -635,21 +679,27 @@
 
   .letter-header {
     font-family: var(--font-cursive);
-    font-size: 2.8rem;
-    color: #5c4217;
+    font-size: 3rem;
+    font-weight: 700;
+    color: #78350f;
     text-align: center;
-    margin-bottom: 20px;
-    letter-spacing: 1px;
+    margin-bottom: 22px;
+    letter-spacing: 1.5px;
+    text-shadow: 1px 1px 0 rgba(251, 191, 36, 0.35);
   }
 
   .letter-body {
-    font-family: var(--font-hand);
-    font-size: 1.55rem;
-    line-height: 1.7;
-    color: #3f2f18;
+    font-family: var(--font-letter);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.95;
+    color: #26190f;
     min-height: 180px;
-    text-align: justify;
-    letter-spacing: 0.3px;
+    text-align: left;
+    letter-spacing: 0.15px;
+    white-space: pre-line;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
 
   /* Typewriter Caret */
@@ -744,12 +794,13 @@
   }
 
   .polaroid-card .polaroid-caption {
-    font-family: var(--font-hand);
-    font-size: 1.1rem;
+    font-family: var(--font-main);
+    font-size: 1.12rem;
     text-align: center;
-    color: #4b5563;
+    color: #1e1e1e;
     margin-top: 6px;
     font-weight: 700;
+    letter-spacing: 0.3px;
   }
 
   .polaroid-card:hover {
@@ -926,21 +977,6 @@
     border-style: solid;
   }
 
-  /* Cloud Status Badge */
-  .cloud-badge-cartoon {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 12px;
-    border-radius: 20px;
-    border: 2px solid var(--dark-border);
-    font-size: 0.78rem;
-    font-weight: 800;
-    background: #dcfce7;
-    color: #166534;
-    box-shadow: 1px 2px 0 var(--dark-border);
-  }
-
   /* Studio Footer */
   .studio-footer {
     background: #ffffff;
@@ -1067,7 +1103,8 @@
     }
 
     .letter-body {
-      font-size: 1.35rem;
+      font-size: 1.12rem;
+      line-height: 1.85;
     }
 
     .form-row-2 { grid-template-columns: 1fr; }
@@ -1268,15 +1305,6 @@
       </div>
 
       <div class="studio-body">
-        <!-- Cloudinary Status -->
-        <div style="display: flex; align-items: center; justify-content: space-between;">
-          <span style="font-weight: 700; font-size: 0.9rem; color: #4b5563;">Kết nối Cloudinary:</span>
-          <span class="cloud-badge-cartoon" id="studio-cloud-badge">
-            <i class="fa-solid fa-cloud-arrow-up"></i>
-            <span id="studio-cloud-text">Cloud Online (lnxwubhk)</span>
-          </span>
-        </div>
-
         <!-- 1. Tên & Ngày Sinh -->
         <div class="studio-card">
           <div class="studio-card-title">
@@ -1302,7 +1330,7 @@
         <div class="studio-card">
           <div class="studio-card-title">
             <i class="fa-solid fa-images" style="color: #ec4899;"></i>
-            <span>2. Tải Ảnh Từ Máy (Cloudinary Sắc Nét)</span>
+            <span>2. Tải Ảnh Đại Diện &amp; Kỷ Niệm Từ Máy</span>
           </div>
           <div class="form-group">
             <input type="file" id="cfg-photo-input" accept="image/*" multiple style="display: none;">
@@ -1392,7 +1420,7 @@
   <!-- ==================== MASTER JAVASCRIPT ENGINE ==================== -->
   <script>
   // ==========================================================================
-  // CẤU HÌNH CLOUDINARY UPLOAD TỰ ĐỘNG (MIỄN PHÍ - NGUYÊN BẢN 100%):
+  // CẤU HÌNH LƯU TRỮ TỰ ĐỘNG (NGUYÊN BẢN 100%):
   const CLOUD_CONFIG = {
     cloudName: "lnxwubhk",
     uploadPreset: "thiep_sinh_nhat"
@@ -1403,7 +1431,7 @@
   let CONFIG = {
     name: "Ju Jing Yi",
     date: { day: "18", month: "6" },
-    letter: "Nhân ngày đặc biệt này, chúc bạn luôn có thật nhiều sức khỏe để theo đuổi những ước mơ của mình. Thật nhiều niềm vui để mỗi ngày trôi qua đều là một ngày đáng nhớ, và thật nhiều may mắn để mọi điều đều thuận lợi. Mong rằng tuổi mới sẽ mang đến cho bạn những cơ hội mới, những trải nghiệm đáng giá và những khoảnh khắc hạnh phúc bên gia đình, bạn bè và những người yêu thương. Tuổi mới thật rực rỡ và luôn luôn mỉm cười nhé! ✨🎂",
+    letter: "Nhân ngày đặc biệt này, chúc bạn luôn có thật nhiều sức khỏe để theo đuổi những ước mơ của mình!\n\nThật nhiều niềm vui để mỗi ngày trôi qua đều là một ngày đáng nhớ, và thật nhiều may mắn để mọi điều đều thuận lợi. Mong rằng tuổi mới sẽ mang đến cho bạn những cơ hội mới, những trải nghiệm đáng giá và những khoảnh khắc hạnh phúc bên gia đình, bạn bè và những người yêu thương.\n\nTuổi mới thật rực rỡ, thành công và luôn luôn mỉm cười nhé! ✨🎂",
     photos: [
       "./style/img/Anh (1).jpg",
       "./style/img/Anh (2).jpg",
@@ -1441,6 +1469,11 @@
   const soundPop = document.getElementById('sound-pop');
   const soundFirework = document.getElementById('sound-firework');
 
+  // Cân bằng âm lượng: Nhạc nền to rõ 100%, pháo hoa và pop êm dịu làm nền
+  bgMusic.volume = 1.0;
+  soundPop.volume = 0.35;
+  soundFirework.volume = 0.12;
+
   let isMusicPlaying = false;
   let fireworksAnimationId = null;
   let polaroidInterval = null;
@@ -1452,6 +1485,8 @@
   function loadUrlData() {
     const urlParams = new URLSearchParams(window.location.search);
     const compressed = urlParams.get('c');
+    const isExplicitRecipient = urlParams.get('view') === 'card' || urlParams.get('mode') === 'recipient' || !!compressed;
+
     if (compressed && window.LZString) {
       try {
         const json = window.LZString.decompressFromEncodedURIComponent(compressed);
@@ -1471,7 +1506,7 @@
         console.warn('Decompress error:', e);
       }
     }
-    return false;
+    return isExplicitRecipient;
   }
 
   // ==================== INIT UI WITH CONFIG ====================
@@ -1601,6 +1636,7 @@
   btnStartMemories.addEventListener('click', () => {
     soundPop.currentTime = 0;
     soundPop.play().catch(() => {});
+    soundFirework.volume = 0.08; // Giảm âm lượng pháo hoa nhỏ dịu hẳn khi xem kỷ niệm để tiếng nhạc nổi bật
     startPolaroids();
   });
 
@@ -1692,6 +1728,8 @@
       for (let i = 0; i < count; i++) {
         particles.push(new Particle(this.x, this.y, this.color));
       }
+      // Giữ âm lượng pháo hoa nhỏ nhẹ (tối đa 12%), không lấn át nhạc nền
+      soundFirework.volume = Math.min(soundFirework.volume, 0.12);
       soundFirework.currentTime = 0;
       soundFirework.play().catch(() => {});
     }
@@ -1737,7 +1775,7 @@
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     rocketTimer++;
-    if (rocketTimer % 28 === 0) {
+    if (rocketTimer % 50 === 0) {
       rockets.push(new Rocket());
     }
 
@@ -1780,8 +1818,8 @@
     }
   }
 
-  // ==================== CLOUDINARY UPLOAD HANDLER ====================
-  function uploadToCloudinary(file, resourceType = 'image') {
+  // ==================== MEDIA UPLOAD HANDLER ====================
+  function uploadMediaFile(file, resourceType = 'image') {
     return new Promise((resolve, reject) => {
       if (!CLOUD_CONFIG.cloudName || !CLOUD_CONFIG.uploadPreset) {
         // Fallback sang local blob
@@ -1803,7 +1841,7 @@
           }
         })
         .catch(err => {
-          console.warn('Cloudinary upload error:', err);
+          console.warn('Upload error:', err);
           resolve(URL.createObjectURL(file));
         });
     });
@@ -1847,14 +1885,18 @@
     cfgLetter.value = CONFIG.letter;
   }
 
-  btnStudioToggle.addEventListener('click', () => {
-    populateStudioForm();
-    studioModal.classList.remove('hide');
-  });
+  if (btnStudioToggle && studioModal) {
+    btnStudioToggle.addEventListener('click', () => {
+      populateStudioForm();
+      studioModal.classList.remove('hide');
+    });
+  }
 
-  btnCloseStudio.addEventListener('click', () => {
-    studioModal.classList.add('hide');
-  });
+  if (btnCloseStudio && studioModal) {
+    btnCloseStudio.addEventListener('click', () => {
+      studioModal.classList.add('hide');
+    });
+  }
 
   // Handle Photo selection
   btnChoosePhotos.addEventListener('click', () => cfgPhotoInput.click());
@@ -1863,7 +1905,7 @@
     if (!files.length) return;
     cfgPhotosPreview.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải ' + files.length + ' ảnh...';
 
-    const uploadPromises = files.map(f => uploadToCloudinary(f, 'image'));
+    const uploadPromises = files.map(f => uploadMediaFile(f, 'image'));
     Promise.all(uploadPromises).then(urls => {
       CONFIG.photos = urls;
       cfgPhotosPreview.innerHTML = '✅ Đã tải lên ' + urls.length + ' ảnh sắc nét!';
@@ -1879,7 +1921,7 @@
     if (!file) return;
     cfgAudioPreview.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải nhạc ' + file.name + '...';
 
-    uploadToCloudinary(file, 'video').then(url => {
+    uploadMediaFile(file, 'video').then(url => {
       CONFIG.audioUrl = url;
       bgMusic.src = url;
       cfgAudioPreview.innerHTML = '✅ Bài hát: ' + file.name;
@@ -1920,7 +1962,7 @@
 
     const compressed = window.LZString.compressToEncodedURIComponent(JSON.stringify(dataToEncode));
     const baseUrl = window.location.origin + window.location.pathname;
-    const shareUrl = `${baseUrl}?c=${compressed}`;
+    const shareUrl = `${baseUrl}?c=${compressed}&view=card&v=${Date.now()}`;
 
     shareLinkInputVal.value = shareUrl;
     shareLinkModal.classList.add('active');
@@ -1953,8 +1995,13 @@
   startAvatarSlideshow();
 
   if (isRecipientMode) {
-    // Ẩn nút Studio khi người nhận mở thiệp
-    btnStudioToggle.style.display = 'none';
+    // CHẾ ĐỘ NGƯỜI NHẬN: Gắn class và XÓA HOÀN TOÀN toàn bộ nút / studio / nav khỏi DOM
+    document.body.classList.add('recipient-mode');
+    ['btn-studio-toggle', 'creator-studio-modal', 'share-link-modal'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+    document.querySelectorAll('.top-nav, header, .brand-badge, .act-pills').forEach(el => el.remove());
   } else {
     // Nếu vào link gốc chưa có ?c=...: mở Studio sẵn sàng cho người dùng tạo
     populateStudioForm();
