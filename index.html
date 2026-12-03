@@ -502,6 +502,15 @@
     align-items: center;
   }
 
+  .main-screen:not(.hide) .right-section {
+    animation: risePortrait 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes risePortrait {
+    from { transform: translateY(65vh); }
+    to { transform: translateY(0); }
+  }
+
   .box {
     position: relative;
     display: flex;
@@ -522,6 +531,7 @@
   }
 
   .image {
+    position: relative;
     width: 270px;
     height: 270px;
     border-radius: 50%;
@@ -532,10 +542,16 @@
   }
 
   .image img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.6s ease, opacity 0.5s ease;
+    background-color: inherit;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .main-screen:not(.hide) .right-section { animation: none; }
   }
 
   /* Balloons Flanking the Image */
@@ -768,21 +784,18 @@
     inset: 0;
     pointer-events: none;
     overflow: hidden;
-    z-index: 5;
+    z-index: 12;
   }
 
   .polaroid-card {
     position: absolute;
-    bottom: -220px;
+    top: 100%;
     width: 140px;
     background: #ffffff;
-    padding: 8px 8px 20px 8px;
+    padding: 4px;
     border-radius: 4px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 10px rgba(255, 255, 255, 0.2);
-    pointer-events: auto;
-    cursor: pointer;
-    transition: transform 0.3s ease, z-index 0s, box-shadow 0.3s ease;
-    animation: floatUp linear infinite;
+    animation: floatUp linear both;
   }
 
   .polaroid-card img {
@@ -791,23 +804,6 @@
     object-fit: cover;
     border-radius: 2px;
     display: block;
-  }
-
-  .polaroid-card .polaroid-caption {
-    font-family: var(--font-main);
-    font-size: 1.12rem;
-    text-align: center;
-    color: #1e1e1e;
-    margin-top: 6px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-  }
-
-  .polaroid-card:hover {
-    animation-play-state: paused !important;
-    transform: scale(1.6) rotate(0deg) !important;
-    z-index: 100 !important;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 25px rgba(250, 204, 21, 0.8);
   }
 
   @keyframes floatUp {
@@ -822,7 +818,7 @@
       opacity: 1;
     }
     100% {
-      transform: translateY(-135vh) rotate(calc(var(--rot) * 1.5)) translateX(var(--drift));
+      transform: translateY(calc(-100dvh - 100%)) rotate(calc(var(--rot) * 1.5)) translateX(var(--drift));
       opacity: 0;
     }
   }
@@ -1134,7 +1130,6 @@
 
     .polaroid-card {
       width: 110px;
-      padding: 6px 6px 16px 6px;
     }
 
     .polaroid-card img {
@@ -1250,8 +1245,8 @@
             <div class="balloon balloon-right">
               <img src="./style/material/balloon2.png" alt="balloon" class="balloon-img" onerror="this.src='https://assets.stickpng.com/images/580b585b2edb424cb13d07e7.png'">
             </div>
-            <div class="image">
-              <img id="avatar-img" src="./style/img/Anh (1).jpg" alt="Avatar" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=85'">
+            <div class="image" id="avatar-frame">
+              <img src="./style/img/Anh (1).jpg" alt="Ảnh chân dung">
             </div>
           </div>
 
@@ -1456,7 +1451,7 @@
   const btnCloseLetter = document.getElementById('btn-close-letter');
   const btnStartMemories = document.getElementById('btn-start-memories');
   const typewriterElem = document.getElementById('typewriter-text');
-  const avatarImg = document.getElementById('avatar-img');
+  const avatarFrame = document.getElementById('avatar-frame');
   const personName = document.getElementById('person-name');
   const dayElem = document.querySelector('.date-badge .day');
   const monthElem = document.querySelector('.date-badge .month');
@@ -1478,8 +1473,13 @@
   let fireworksAnimationId = null;
   let polaroidInterval = null;
   let typewriterTimeout = null;
-  let currentPhotoIndex = 0;
+  let photoSources;
+  let displayPhotos = [];
+  let currentPhotoIndex = -1;
+  let polaroidPhotoIndex = -1;
   let photoSlideshowInterval = null;
+  const portraitDelay = 700;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // ==================== CHECK URL PARAMETERS (?c=...) ====================
   function loadUrlData() {
@@ -1495,7 +1495,7 @@
           if (parsed.name) CONFIG.name = parsed.name;
           if (parsed.date) CONFIG.date = parsed.date;
           if (parsed.letter) CONFIG.letter = parsed.letter;
-          if (parsed.photos && parsed.photos.length > 0) CONFIG.photos = parsed.photos;
+          if (Array.isArray(parsed.photos) && parsed.photos.length > 0) CONFIG.photos = parsed.photos;
           if (parsed.audioUrl) {
             CONFIG.audioUrl = parsed.audioUrl;
             bgMusic.src = parsed.audioUrl;
@@ -1514,9 +1514,7 @@
     if (personName) personName.textContent = CONFIG.name;
     if (dayElem) dayElem.textContent = CONFIG.date.day;
     if (monthElem) monthElem.textContent = CONFIG.date.month;
-    if (avatarImg && CONFIG.photos.length > 0) {
-      avatarImg.src = CONFIG.photos[0];
-    }
+    prepareCardPhotos();
     if (CONFIG.audioUrl && bgMusic) {
       bgMusic.src = CONFIG.audioUrl;
     }
@@ -1556,18 +1554,97 @@
   }
   musicToggle.addEventListener('click', toggleMusic);
 
-  // ==================== AVATAR SLIDESHOW ====================
+  // ==================== CARD PHOTO PLAYBACK ====================
+  function prepareCardPhotos() {
+    if (photoSources === CONFIG.photos) return;
+    photoSources = CONFIG.photos;
+    displayPhotos = photoSources.filter(url => typeof url === 'string' && url.trim())
+      .map(url => ({ url, image: null, ready: false }));
+    currentPhotoIndex = -1;
+    polaroidPhotoIndex = -1;
+    preloadNextPhotos(0);
+  }
+
+  async function preloadPhoto(photo) {
+    const image = new Image();
+    image.alt = 'Ảnh chân dung';
+    photo.image = image;
+
+    const displayUrl = photo.url.replace(
+      /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d+\/)/,
+      '$1c_limit,h_720,w_720/q_auto/f_auto/'
+    );
+    image.src = displayUrl;
+    try {
+      await image.decode();
+    } catch {
+      if (displayUrl === photo.url) return;
+      image.src = photo.url;
+      try {
+        await image.decode();
+      } catch {
+        return;
+      }
+    }
+    photo.ready = true;
+    if (photo === displayPhotos[0] && currentPhotoIndex === -1) showPortrait(0);
+  }
+
+  function preloadNextPhotos(start) {
+    for (let offset = 0; offset < Math.min(3, displayPhotos.length); offset++) {
+      const photo = displayPhotos[(start + offset) % displayPhotos.length];
+      if (!photo.image) preloadPhoto(photo);
+    }
+  }
+
+  function nextReadyPhoto(currentIndex) {
+    const count = displayPhotos.length;
+    preloadNextPhotos(currentIndex + 1);
+
+    // Keep discovering photos even if an earlier request stalls.
+    const waiting = displayPhotos.find(photo => !photo.image);
+    if (waiting) preloadPhoto(waiting);
+
+    for (let step = 1; step <= count; step++) {
+      const index = (currentIndex + step) % count;
+      if (index !== currentIndex && displayPhotos[index].ready) return index;
+    }
+    return -1;
+  }
+
+  function showPortrait(index) {
+    const image = displayPhotos[index].image;
+    const previous = avatarFrame.lastElementChild;
+    currentPhotoIndex = index;
+    if (image === previous) return;
+
+    avatarFrame.appendChild(image);
+    if (!reducedMotion.matches && !mainScreen.classList.contains('hide')) {
+      const fade = image.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 280,
+        easing: 'ease-in-out'
+      });
+      fade.onfinish = () => {
+        if (avatarFrame.lastElementChild !== previous) previous.remove();
+      };
+    } else {
+      previous.remove();
+    }
+  }
+
   function startAvatarSlideshow() {
-    if (photoSlideshowInterval) clearInterval(photoSlideshowInterval);
-    photoSlideshowInterval = setInterval(() => {
-      if (CONFIG.photos.length <= 1) return;
-      currentPhotoIndex = (currentPhotoIndex + 1) % CONFIG.photos.length;
-      avatarImg.style.opacity = '0';
-      setTimeout(() => {
-        avatarImg.src = CONFIG.photos[currentPhotoIndex];
-        avatarImg.style.opacity = '1';
-      }, 400);
-    }, 3500);
+    if (photoSlideshowInterval !== null || displayPhotos.length === 0) return;
+    const advance = () => {
+      const index = nextReadyPhoto(currentPhotoIndex);
+      if (index !== -1) showPortrait(index);
+    };
+    if (currentPhotoIndex === -1) advance();
+    if (displayPhotos.length > 1) photoSlideshowInterval = setInterval(advance, portraitDelay);
+  }
+
+  function stopAvatarSlideshow() {
+    clearInterval(photoSlideshowInterval);
+    photoSlideshowInterval = null;
   }
 
   // ==================== SCREEN 1 -> SCREEN 2 (GIFT BOX CLICK) ====================
@@ -1594,6 +1671,7 @@
     setTimeout(() => {
       introScreen.classList.add('hide');
       mainScreen.classList.remove('hide');
+      startAvatarSlideshow();
     }, 700);
   });
 
@@ -1603,6 +1681,7 @@
     soundPop.play().catch(() => {});
 
     letterModal.classList.remove('hide');
+    stopAvatarSlideshow();
     startFireworks();
     startTypewriter(CONFIG.letter);
   });
@@ -1612,6 +1691,7 @@
     stopFireworks();
     stopPolaroids();
     clearTimeout(typewriterTimeout);
+    startAvatarSlideshow();
   });
 
   // ==================== TYPEWRITER EFFECT ====================
@@ -1642,27 +1722,30 @@
 
   function startPolaroids() {
     if (polaroidInterval) return;
-    for (let i = 0; i < 3; i++) {
-      setTimeout(spawnSinglePolaroid, i * 700);
-    }
-    polaroidInterval = setInterval(spawnSinglePolaroid, 1400);
+    spawnSinglePolaroid();
+    polaroidInterval = setInterval(spawnSinglePolaroid, 780);
   }
 
   function stopPolaroids() {
     clearInterval(polaroidInterval);
     polaroidInterval = null;
+    polaroidPhotoIndex = -1;
     polaroidContainer.innerHTML = '';
   }
 
   function spawnSinglePolaroid() {
-    if (CONFIG.photos.length === 0) return;
+    let index = nextReadyPhoto(polaroidPhotoIndex);
+    if (index === -1 && polaroidPhotoIndex !== -1) index = polaroidPhotoIndex;
+    if (index === -1) return;
+    polaroidPhotoIndex = index;
     const card = document.createElement('div');
     card.classList.add('polaroid-card');
 
-    const photo = CONFIG.photos[Math.floor(Math.random() * CONFIG.photos.length)];
-    const randomRot = (Math.random() * 30 - 15).toFixed(1) + 'deg';
+    const image = displayPhotos[index].image.cloneNode();
+    image.alt = 'Ảnh kỷ niệm';
+    const randomRot = (Math.random() * 50 - 25).toFixed(1) + 'deg';
     const randomDrift = (Math.random() * 80 - 40).toFixed(0) + 'px';
-    const randomDuration = (Math.random() * 6 + 10).toFixed(1) + 's';
+    const randomDuration = (Math.random() * 3 + 7).toFixed(1) + 's';
     const randomLeft = (Math.random() * 75 + 5).toFixed(1) + '%';
 
     card.style.left = randomLeft;
@@ -1670,7 +1753,7 @@
     card.style.setProperty('--drift', randomDrift);
     card.style.animationDuration = randomDuration;
 
-    card.innerHTML = '<img src="' + photo + '" alt="Kỷ niệm"><div class="polaroid-caption">Memories ✨</div>';
+    card.appendChild(image);
 
     polaroidContainer.appendChild(card);
 
@@ -1909,7 +1992,10 @@
     Promise.all(uploadPromises).then(urls => {
       CONFIG.photos = urls;
       cfgPhotosPreview.innerHTML = '✅ Đã tải lên ' + urls.length + ' ảnh sắc nét!';
-      avatarImg.src = urls[0];
+      prepareCardPhotos();
+      if (!mainScreen.classList.contains('hide') && letterModal.classList.contains('hide')) {
+        startAvatarSlideshow();
+      }
       showToast('Đã tải ảnh lên thành công ✨');
     });
   });
@@ -1940,7 +2026,10 @@
     studioModal.classList.add('hide');
 
     // Chuyển sang intro screen để test như người nhận
+    stopAvatarSlideshow();
     mainScreen.classList.add('hide');
+    currentPhotoIndex = -1;
+    if (displayPhotos[0]?.ready) showPortrait(0);
     introScreen.classList.remove('hide', 'fade-out');
     showToast('Đang xem thử thiệp sinh nhật ✨');
   });
@@ -1992,7 +2081,6 @@
   const isRecipientMode = loadUrlData();
   createPetals();
   initConfigUI();
-  startAvatarSlideshow();
 
   if (isRecipientMode) {
     // CHẾ ĐỘ NGƯỜI NHẬN: Gắn class và XÓA HOÀN TOÀN toàn bộ nút / studio / nav khỏi DOM
